@@ -21,7 +21,7 @@
 <div class="h"><button id="pv" aria-label="Mois précédent">‹</button><b id="tt"></b><button id="nx" aria-label="Mois suivant">›</button></div>
 <div class="ms"><div class="m" id="a"></div><div class="m m2" id="b"></div></div>
 <div class="bar"><div class="t" id="sm">Choisissez votre date d'arrivée puis de départ</div><a class="btn d" id="go" target="_blank" rel="noopener">Réserver et payer l'acompte</a></div>
-<div class="note">Gîte entier, jusqu'à 15 personnes. Ménage 120 € par séjour. Tarif réservé aux réservations en direct. Le montant final est confirmé à la réservation.</div>
+<div class="note">Jusqu'à 15 personnes. Ménage inclus dans le total affiché. Tarif réservé aux réservations en direct. Le montant final est confirmé à la réservation.</div>
 </div><script>
 var D={},MEN=120,REMISE=0.15,MIN=2,MAXH=36,perime=false,charge=false;
 var gu=document.getElementById('gu');for(var i=1;i<=15;i++){var o=document.createElement('option');o.value=i;o.textContent=i+(i>1?' voyageurs':' voyageur');gu.appendChild(o)}gu.value=8;
@@ -46,7 +46,7 @@ function render(){var m2=new Date(mo.getFullYear(),mo.getMonth()+1,1);draw(docum
 document.getElementById('tt').textContent='';
 var sm=document.getElementById('sm'),go=document.getElementById('go');go.className='btn d';go.removeAttribute('href');
 if(!charge){sm.textContent='Chargement des disponibilités…';return}
-if(perime){sm.innerHTML='Disponibilités en cours de mise à jour. Contactez-nous au <b style="font-size:15px">06 06 77 06 74</b>.';return}
+if(perime){sm.innerHTML='Disponibilités en cours de mise à jour. <a href="https://stephanevallier.wixsite.com/la-ferme-bourguignon/contact-faq" target="_top" style="color:inherit">Contactez-nous</a>.';return}
 if(a0&&b0){var n=valid(a0,b0),tot=MEN,d=P(a0);while(d<P(b0)){tot+=D[iso(d)][0];d.setDate(d.getDate()+1)}
 sm.innerHTML=P(a0).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' → '+P(b0).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})+' · '+n+' nuit'+(n>1?'s':'')+'<br>Total estimé <b>'+eur(tot)+'</b> <small>(ménage inclus)</small>';
 var T=tier(tot);sm.innerHTML+='<br>Acompte à régler en ligne : <b>'+eur(T[0])+'</b> <small>(solde avant l\'arrivée)</small>';go.className='btn';go.textContent='Réserver et payer l\'acompte';go.href='https://buy.stripe.com/'+T[1]+'?locale=fr&client_reference_id='+a0+'_'+b0+'_'+gu.value}
