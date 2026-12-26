@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Choisir la date | Gîte les Hirondelles</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;color:#2b2a26;background:#fefdf8}
+.w{max-width:460px;margin:0 auto;padding:20px 16px 40px}
+.bk{color:#2b2a26;font-size:16px}h1{font-size:30px;font-weight:400;margin:22px 0 6px}.p{color:#8b0000;font-size:20px;margin:0 0 8px}.d{font-size:16px;line-height:1.45;margin:0 0 20px}
+.h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.h b{font-size:19px;font-weight:400}.h b::first-letter{text-transform:uppercase}
+.h button{border:1px solid #cfc7b8;background:#fff;border-radius:50%;width:44px;height:44px;font-size:20px;color:#2b2a26;cursor:pointer}.h button[disabled]{opacity:.3}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.dn{font-size:13px;color:#6b665c;padding:6px 0}
+.c{height:46px;border-radius:8px;font:16px Georgia,serif;background:#fff;border:1px solid #e4dccd;color:#2b2a26;cursor:pointer;padding:0}
+.c[disabled]{background:transparent;border-color:transparent;color:#b9b2a3;cursor:default}.c.r{background:#efe3cf}.c.s{background:#8b0000;color:#fff;border-color:#8b0000}
+.bar{margin-top:18px;font-size:17px;line-height:1.45;min-height:50px}
+.btn{display:block;text-align:center;background:#8b0000;color:#fff;border-radius:28px;padding:16px;font-size:18px;text-decoration:none;margin-top:14px}.btn.o{background:#c8bfb0;pointer-events:none}
+</style></head><body><div class="w"><a class="bk" href="https://gite-les-hirondelles.wixsite.com/nitry/services">‹ Retour au site</a>
+<h1 id="ti"></h1><p class="p" id="pr"></p><p class="d" id="de"></p>
+<div class="h"><button id="pv" aria-label="Mois précédent">‹</button><b id="mt"></b><button id="nx" aria-label="Mois suivant">›</button></div>
+<div class="g" id="g"></div><div class="bar" id="sm" aria-live="polite"></div><a class="btn o" id="go">Continuer vers le paiement</a></div><script>
+var S={depart:{t:'Départ tardif',p:'20 €',d:'Choisissez le jour de votre départ : vous gardez le gîte jusqu\'à 15 h au lieu de 11 h. Demandez-nous confirmation avant d\'acheter.',u:'eVq14p8gI5nKafj2UScIE06',v:'Choisissez votre jour de départ.'},
+recharge:{t:'Recharge véhicule électrique',p:'20 € par jour et par véhicule',d:'Choisissez le premier puis le dernier jour de recharge. Pour un seul jour, touchez-le une fois.',u:'4gM3cx40sdUgfzDdzwcIE05',v:'Choisissez votre premier jour de recharge.'}};
+var k=/[?&]s=recharge/.test(location.search)?'recharge':'depart',s=S[k],R=k=='recharge',MX=10;
+function E(i){return document.getElementById(i)}
+function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function P(x){var p=x.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function f(x){return P(x).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+E('ti').textContent=s.t;E('pr').textContent=s.p;E('de').textContent=s.d;
+var t=new Date(),td=iso(t),m0=new Date(t.getFullYear(),t.getMonth(),1),mo=new Date(m0),mm=new Date(t.getFullYear(),t.getMonth()+18,1),a=null,b=null;
+function nb(x,y){return Math.round((Date.UTC(P(y).getFullYear(),P(y).getMonth(),P(y).getDate())-Date.UTC(P(x).getFullYear(),P(x).getMonth(),P(x).getDate()))/864e5)+1}
+function draw(){E('mt').textContent=mo.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});E('pv').disabled=mo<=m0;E('nx').disabled=mo>=mm;
+var h='';['L','M','M','J','V','S','D'].forEach(function(x){h+='<div class="dn">'+x+'</div>'});
+for(var i=0;i<(mo.getDay()+6)%7;i++)h+='<div></div>';
+var n=new Date(mo.getFullYear(),mo.getMonth()+1,0).getDate();
+for(var d=1;d<=n;d++){var x=iso(new Date(mo.getFullYear(),mo.getMonth(),d)),c='c';if(x==a||x==b)c+=' s';else if(a&&b&&x>a&&x<b)c+=' r';
+h+='<button class="'+c+'" data-d="'+x+'" aria-label="'+f(x)+'"'+(x<td?' disabled':'')+'>'+d+'</button>'}
+E('g').innerHTML=h;var go=E('go');
+if(!a){E('sm').textContent=s.v;go.className='btn o';go.removeAttribute('href');return}
+var ref=k+'_'+a;
+if(R){var q=b?nb(a,b):1;ref+='_'+(b||a)+'_'+q+'j';E('sm').innerHTML=(b?'Du '+f(a)+' au '+f(b):'Le '+f(a))+'<br><b>'+q+' jour'+(q>1?'s':'')+' : '+q*20+' €</b> par véhicule.'+(q>1?'<br>Sur la page de paiement, mettez la quantité à <b>'+q+'</b>.':'')}
+else E('sm').innerHTML='Départ le <b>'+f(a)+'</b>, jusqu\'à 15 h.';
+go.className='btn';go.href='https://buy.stripe.com/'+s.u+'?locale=fr&client_reference_id='+ref}
+E('g').onclick=function(e){var x=e.target.getAttribute('data-d');if(!x||e.target.disabled)return;
+if(R&&a&&!b&&x>a&&nb(a,x)<=MX)b=x;else{a=x;b=null}draw()};
+E('pv').onclick=function(){mo=new Date(mo.getFullYear(),mo.getMonth()-1,1);draw()};
+E('nx').onclick=function(){mo=new Date(mo.getFullYear(),mo.getMonth()+1,1);draw()};draw();
+</script></body></html>
