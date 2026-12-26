@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Calendrier du Gîte les Hirondelles</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,serif;color:#2b2a26;background:#faf7f2}
+.w{max-width:860px;margin:0 auto;padding:12px}
+.h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.h b{font-size:20px;text-transform:capitalize}.h button{border:1px solid #cfc7b8;background:#fff;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer}
+.ms{display:grid;grid-template-columns:1fr 1fr;gap:24px}@media(max-width:640px){.ms{grid-template-columns:1fr}.m2{display:none}}
+.m{text-align:center}.m h4{margin:0 0 6px;text-transform:capitalize}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.dn{font-size:11px;color:#8a8478;padding:4px 0}
+.c{aspect-ratio:1/1.05;border-radius:8px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;background:#fff;border:1px solid #eee8dc;line-height:1.15}
+.c small{font-size:10px;color:#7a7468}.c.x{background:transparent;border-color:transparent;color:#b9b2a3;text-decoration:line-through;cursor:default}.c.x small{display:none}
+.c.e{visibility:hidden}.c.r{background:#efe3cf;border-radius:0}.c.s{background:#7a2e2e;color:#fff}.c.s small{color:#f1dede}
+.c.no{opacity:.45;cursor:not-allowed}
+.bar{margin-top:14px;padding:14px;background:#fff;border:1px solid #e4dccd;border-radius:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.bar .t{font-size:15px}.bar .t b{font-size:20px}
+.btn{background:#7a2e2e;color:#fff;border:0;border-radius:10px;padding:13px 22px;font-size:16px;cursor:pointer;text-decoration:none}
+.btn[disabled],.btn.d{background:#c8bfb0;pointer-events:none}
+.note{font-size:12px;color:#7a7468;margin-top:8px;text-align:center}
+.gs{display:flex;align-items:center;gap:8px;margin:0 0 12px}.gs select{padding:8px;border-radius:8px;border:1px solid #cfc7b8;font-size:15px}
+</style></head><body><div class="w">
+<div class="gs"><label>Voyageurs</label><select id="gu"></select></div>
+<div class="h"><button id="pv" aria-label="Mois précédent">‹</button><b id="tt"></b><button id="nx" aria-label="Mois suivant">›</button></div>
+<div class="ms"><div class="m" id="a"></div><div class="m m2" id="b"></div></div>
+<div class="bar"><div class="t" id="sm">Choisissez votre date d'arrivée puis de départ</div><a class="btn d" id="go" target="_blank" rel="noopener">Réserver et payer l'acompte</a></div>
+<div class="note">Gîte entier, jusqu'à 15 personnes. Ménage 120 € par séjour. Tarif en direct, 10 % moins cher que notre prix public. Le montant final est confirmé à la réservation.</div>
+</div><script>
+var D={},MEN=120,REMISE=0.10,MIN=2,MAXH=36,perime=false,charge=false;
+var gu=document.getElementById('gu');for(var i=1;i<=15;i++){var o=document.createElement('option');o.value=i;o.textContent=i+(i>1?' voyageurs':' voyageur');gu.appendChild(o)}gu.value=8;
+var mo=new Date(),a0=null,b0=null;mo=new Date(mo.getFullYear(),mo.getMonth(),1);
+function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function P(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
+function ok(s){return D[s]&&D[s][1]==1&&s>=iso(new Date())}
+function valid(a,b){var d=P(a),e=P(b),n=0;while(d<e){if(!ok(iso(d)))return 0;d.setDate(d.getDate()+1);n++}return n>=D[a][2]?n:0}
+var TI=[[200,"cNidRbgNeaI43QV1QOcIE00"],[350,"5kQ3cx40sdUg9bf530cIE01"],[500,"6oUdRb0Og7vSdrveDAcIE02"],[800,"cNi14pdB217u1INgLIcIE03"],[1200,"3cI14p1SkaI4cnr9jgcIE04"]];function tier(t){var w=t*0.3;for(var i=0;i<TI.length;i++)if(TI[i][0]>=w)return TI[i];return TI[TI.length-1]}
+function eur(n){return n.toLocaleString('fr-FR')+' €'}
+function draw(el,m){var h='<h4>'+m.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})+'</h4><div class="g">';
+['L','M','M','J','V','S','D'].forEach(function(x){h+='<div class="dn">'+x+'</div>'});
+var off=(m.getDay()+6)%7,n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+for(var i=0;i<off;i++)h+='<div class="c e"></div>';
+for(var d=1;d<=n;d++){var s=iso(new Date(m.getFullYear(),m.getMonth(),d)),c='c',x=D[s],t='';
+if(!ok(s)){c+=' x';t='<span>'+d+'</span>'}else{t='<span>'+d+'</span><small>'+x[0]+' €</small>';
+if(a0&&!b0&&s>a0&&!valid(a0,s))c+=' no'}
+if(s==a0||s==b0)c+=' s';else if(a0&&b0&&s>a0&&s<b0)c+=' r';
+h+='<div class="'+c+'" data-d="'+s+'">'+t+'</div>'}
+el.innerHTML=h+'</div>'}
+function render(){var m2=new Date(mo.getFullYear(),mo.getMonth()+1,1);draw(document.getElementById('a'),mo);draw(document.getElementById('b'),m2);
+document.getElementById('tt').textContent='';
+var sm=document.getElementById('sm'),go=document.getElementById('go');go.className='btn d';go.removeAttribute('href');
+if(!charge){sm.textContent='Chargement des disponibilités…';return}
+if(perime){sm.innerHTML='Disponibilités en cours de mise à jour. Contactez-nous au <b style="font-size:15px">06 06 77 06 74</b>.';return}
+if(a0&&b0){var n=valid(a0,b0),tot=MEN,d=P(a0);while(d<P(b0)){tot+=D[iso(d)][0];d.setDate(d.getDate()+1)}
+sm.innerHTML=P(a0).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' → '+P(b0).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})+' · '+n+' nuit'+(n>1?'s':'')+'<br>Total estimé <b>'+eur(tot)+'</b> <small>(ménage inclus)</small>';
+var T=tier(tot);sm.innerHTML+='<br>Acompte à régler en ligne : <b>'+eur(T[0])+'</b> <small>(solde avant l\'arrivée)</small>';go.className='btn';go.textContent='Réserver et payer l\'acompte';go.href='https://buy.stripe.com/'+T[1]+'?locale=fr&client_reference_id='+a0+'_'+b0+'_'+gu.value}
+else if(a0){sm.textContent='Arrivée le '+P(a0).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' · séjour minimum '+D[a0][2]+' nuits. Choisissez le départ.'}
+else sm.textContent="Choisissez votre date d'arrivée puis de départ"}
+document.addEventListener('click',function(e){var c=e.target.closest('.c');if(c&&c.dataset.d){var s=c.dataset.d;if(!ok(s)&&!(a0&&!b0&&s>a0&&valid(a0,s)))return;
+if(!a0||b0||s<=a0){a0=s;b0=null}else if(valid(a0,s))b0=s;else return;render()}});
+document.getElementById('pv').onclick=function(){mo=new Date(mo.getFullYear(),mo.getMonth()-1,1);render()};
+document.getElementById('nx').onclick=function(){mo=new Date(mo.getFullYear(),mo.getMonth()+1,1);render()};
+gu.onchange=render;render();
+fetch('data.json?t='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+Object.keys(j.nights).forEach(function(k){var n=j.nights[k];D[k]=[Math.round(n[0]*(1-REMISE)),1,Math.max(MIN,n[1]||MIN)]});
+perime=!(Date.now()-Date.parse(j.updated)<MAXH*36e5);charge=true;
+var k=Object.keys(D).filter(ok).sort()[0];if(k){var p=P(k);mo=new Date(p.getFullYear(),p.getMonth(),1)}render()
+}).catch(function(){charge=true;perime=true;render()});
+</script></body></html>
