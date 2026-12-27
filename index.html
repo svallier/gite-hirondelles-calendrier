@@ -17,12 +17,14 @@
 .ab{display:inline-block;margin-top:8px;color:#6B1E2E;font-size:14px;text-decoration:underline}
 .note{font-size:12px;color:#7a7468;margin-top:8px;text-align:center}
 .gs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}.gs select{padding:8px;border-radius:8px;border:1px solid #cfc7b8;font-size:15px}
+.h{position:relative;z-index:1;margin-bottom:-34px;pointer-events:none}.h button{pointer-events:auto}.m h4{line-height:34px;margin:0 0 2px}
+@media(max-width:640px){.w{padding:6px 12px}.c{aspect-ratio:1/.84}.bar{margin-top:10px;padding:12px;gap:8px}.btn{padding:11px 16px}}
 </style></head><body><div class="w">
 <div class="gs"><label for="gu">Adultes</label><select id="gu"></select><label for="en">Enfants <small>(moins de 18 ans)</small></label><select id="en"></select></div>
 <div class="h"><button id="pv" aria-label="Mois précédent">‹</button><b id="tt"></b><button id="nx" aria-label="Mois suivant">›</button></div>
 <div class="ms"><div class="m" id="a"></div><div class="m m2" id="b"></div></div>
 <div class="bar"><div class="t" id="sm">Choisissez votre date d'arrivée puis de départ</div><a class="btn d" id="go" target="_blank" rel="noopener">Réserver</a><a class="btn o" id="al" target="_blank" rel="noopener" hidden></a></div>
-<div class="note">Jusqu'à 15 personnes. Ménage et taxe de séjour inclus dans le total affiché. La taxe de séjour n'est due que par les adultes. Tarif réservé aux réservations en direct. Le montant final est confirmé à la réservation.</div>
+<div class="note">Jusqu'à 15 personnes. Total affiché avec ménage et taxe de séjour (adultes seulement). Montant confirmé à la réservation.</div>
 </div><script>
 // Prix Airbnb affiché = prix PriceLabs x AIRBNB (majoration puis promo de 15 %, ménage compris), avec -20 % dès 7 nuits. Vérifié sur 5 séjours le 27/12/2026.
 var D={},AIRBNB=0.9775,REMISE=0.25,SEM=0.20,MIN=2,MAXH=36,perime=false,charge=false;
