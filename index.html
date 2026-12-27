@@ -14,6 +14,7 @@
 .bar .t{font-size:15px}.bar .t b{font-size:20px}
 .btn{background:#6B1E2E;color:#fff;border:0;border-radius:10px;padding:13px 22px;font-size:16px;cursor:pointer;text-decoration:none}
 .btn[disabled],.btn.d{background:#c8bfb0;pointer-events:none}
+.ab{display:inline-block;margin-top:8px;color:#6B1E2E;font-size:14px;text-decoration:underline}
 .note{font-size:12px;color:#7a7468;margin-top:8px;text-align:center}
 .gs{display:flex;align-items:center;gap:8px;margin:0 0 12px}.gs select{padding:8px;border-radius:8px;border:1px solid #cfc7b8;font-size:15px}
 </style></head><body><div class="w">
@@ -21,9 +22,9 @@
 <div class="h"><button id="pv" aria-label="Mois précédent">‹</button><b id="tt"></b><button id="nx" aria-label="Mois suivant">›</button></div>
 <div class="ms"><div class="m" id="a"></div><div class="m m2" id="b"></div></div>
 <div class="bar"><div class="t" id="sm">Choisissez votre date d'arrivée puis de départ</div><a class="btn d" id="go" target="_blank" rel="noopener">Réserver et payer l'acompte</a></div>
-<div class="note">Jusqu'à 15 personnes. Ménage inclus dans le total affiché. Tarif réservé aux réservations en direct. Le montant final est confirmé à la réservation.</div>
+<div class="note">Jusqu'à 15 personnes. Ménage inclus dans le total affiché, hors taxe de séjour. Tarif réservé aux réservations en direct. Le montant final est confirmé à la réservation.</div>
 </div><script>
-var D={},MEN=120,REMISE=0.30,MIN=2,MAXH=36,perime=false,charge=false;
+var D={},MEN=120,REMISE=0.40,MIN=2,MAXH=36,perime=false,charge=false;
 var gu=document.getElementById('gu');for(var i=1;i<=15;i++){var o=document.createElement('option');o.value=i;o.textContent=i+(i>1?' voyageurs':' voyageur');gu.appendChild(o)}gu.value=8;
 var mo=new Date(),a0=null,b0=null;mo=new Date(mo.getFullYear(),mo.getMonth(),1);
 function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
@@ -49,7 +50,7 @@ if(!charge){sm.textContent='Chargement des disponibilités…';return}
 if(perime){sm.innerHTML='Disponibilités en cours de mise à jour. <a href="https://gite-les-hirondelles.wixsite.com/nitry/contact-faq" target="_top" style="color:inherit">Contactez-nous</a>.';return}
 if(a0&&b0){var n=valid(a0,b0),tot=MEN,d=P(a0);while(d<P(b0)){tot+=D[iso(d)][0];d.setDate(d.getDate()+1)}
 sm.innerHTML=P(a0).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' → '+P(b0).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})+' · '+n+' nuit'+(n>1?'s':'')+'<br>Total estimé <b>'+eur(tot)+'</b> <small>(ménage inclus)</small>';
-var T=tier(tot);sm.innerHTML+='<br>Acompte à régler en ligne : <b>'+eur(T[0])+'</b> <small>(solde avant l\'arrivée)</small>';go.className='btn';go.textContent='Réserver et payer l\'acompte';go.href='https://buy.stripe.com/'+T[1]+'?locale=fr&client_reference_id='+a0+'_'+b0+'_'+gu.value}
+var T=tier(tot);sm.innerHTML+='<br>Acompte à régler en ligne : <b>'+eur(T[0])+'</b> <small>(solde avant l\'arrivée)</small><br><a class="ab" target="_blank" rel="noopener" href="https://www.airbnb.fr/rooms/1154177616213607321?check_in='+a0+'&check_out='+b0+'&adults='+gu.value+'">Comparer avec le prix Airbnb aux mêmes dates ↗</a>';go.className='btn';go.textContent='Réserver et payer l\'acompte';go.href='https://buy.stripe.com/'+T[1]+'?locale=fr&client_reference_id='+a0+'_'+b0+'_'+gu.value}
 else if(a0){sm.textContent='Arrivée le '+P(a0).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' · séjour minimum '+D[a0][2]+' nuits. Choisissez le départ.'}
 else sm.textContent="Choisissez votre date d'arrivée puis de départ"}
 document.addEventListener('click',function(e){var c=e.target.closest('.c');if(c&&c.dataset.d){var s=c.dataset.d;if(!ok(s)&&!(a0&&!b0&&s>a0&&valid(a0,s)))return;
