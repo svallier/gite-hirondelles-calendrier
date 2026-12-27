@@ -9,7 +9,7 @@
 .c[disabled]{background:transparent;border-color:transparent;color:#b9b2a3;cursor:default}.c.r{background:#EADFC8}.c.s{background:#6B1E2E;color:#fff;border-color:#6B1E2E}
 .bar{margin-top:18px;font-size:17px;line-height:1.45;min-height:50px}
 .btn{display:block;text-align:center;background:#6B1E2E;color:#fff;border-radius:28px;padding:16px;font-size:18px;text-decoration:none;margin-top:14px}.btn.o{background:#c8bfb0;pointer-events:none}
-</style></head><body><div class="w"><a class="bk" href="https://gite-les-hirondelles.wixsite.com/nitry/services">‹ Retour au site</a>
+</style></head><body><div class="w"><a class="bk" href="https://www.gite-les-hirondelles-nitry.com/services">‹ Retour au site</a>
 <h1 id="ti"></h1><p class="p" id="pr"></p><p class="d" id="de"></p>
 <div class="h"><button id="pv" aria-label="Mois précédent">‹</button><b id="mt"></b><button id="nx" aria-label="Mois suivant">›</button></div>
 <div class="g" id="g"></div><div class="bar" id="sm" aria-live="polite"></div><a class="btn o" id="go">Continuer vers le paiement</a></div><script>
@@ -31,7 +31,7 @@ var n=new Date(mo.getFullYear(),mo.getMonth()+1,0).getDate();
 for(var d=1;d<=n;d++){var x=iso(new Date(mo.getFullYear(),mo.getMonth(),d)),c='c';if(x==a||x==b)c+=' s';else if(a&&b&&x>a&&x<b)c+=' r';
 h+='<button class="'+c+'" data-d="'+x+'" aria-label="'+f(x)+'"'+(libre(x)?'':' disabled')+'>'+d+'</button>'}
 E('g').innerHTML=h;var go=E('go');
-if(!a){if(etat=='charge')E('sm').textContent='Vérification des disponibilités…';else if(etat=='ko')E('sm').innerHTML='Disponibilités momentanément indisponibles. <a href="https://gite-les-hirondelles.wixsite.com/nitry/contact-faq" style="color:inherit">Contactez-nous</a>.';else E('sm').textContent=s.v;go.className='btn o';go.removeAttribute('href');return}
+if(!a){if(etat=='charge')E('sm').textContent='Vérification des disponibilités…';else if(etat=='ko')E('sm').innerHTML='Disponibilités momentanément indisponibles. <a href="https://www.gite-les-hirondelles-nitry.com/contact-faq" style="color:inherit">Contactez-nous</a>.';else E('sm').textContent=s.v;go.className='btn o';go.removeAttribute('href');return}
 var ref=k+'_'+a;
 if(R){var q=b?nb(a,b):1;ref+='_'+(b||a)+'_'+q+'j';E('sm').innerHTML=(b?'Du '+f(a)+' au '+f(b):'Le '+f(a))+'<br><b>'+q+' jour'+(q>1?'s':'')+' : '+q*20+' €</b> par véhicule.'+(q>1?'<br>Sur la page de paiement, mettez la quantité à <b>'+q+'</b>.':'')}
 else E('sm').innerHTML='Départ le <b>'+f(a)+'</b>, jusqu\'à 15 h.';
