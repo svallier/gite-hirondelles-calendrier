@@ -20,7 +20,7 @@
 .h{position:relative;z-index:1;margin-bottom:-34px;pointer-events:none}.h button{pointer-events:auto}.m h4{line-height:34px;margin:0 0 2px}
 .w{padding:6px 12px}.c{aspect-ratio:1/.8}.bar{margin-top:10px;padding:12px;gap:8px}.btn{padding:11px 16px}@media(max-width:640px){.c{aspect-ratio:1/.84}}
 </style></head><body><div class="w">
-<div class="gs"><label for="gu">Adultes</label><select id="gu"></select><label for="en">Enfants <small>(moins de 18 ans)</small></label><select id="en"></select></div>
+<div class="gs"><label for="gu">Adultes</label><select id="gu"></select><label for="en">Enfants <small>(-18 ans)</small></label><select id="en"></select></div>
 <div class="h"><button id="pv" aria-label="Mois précédent">‹</button><b id="tt"></b><button id="nx" aria-label="Mois suivant">›</button></div>
 <div class="ms"><div class="m" id="a"></div><div class="m m2" id="b"></div></div>
 <div class="bar"><div class="t" id="sm">Choisissez votre date d'arrivée puis de départ</div><a class="btn d" id="go" target="_blank" rel="noopener">Réserver</a><a class="btn o" id="al" target="_blank" rel="noopener" hidden></a></div>
@@ -33,7 +33,7 @@ var gu=document.getElementById('gu'),en=document.getElementById('en');
 function opts(el,a,b,v){el.innerHTML='';for(var i=a;i<=b;i++){var o=document.createElement('option');o.value=i;o.textContent=i;el.appendChild(o)}el.value=Math.min(v,b)}
 opts(gu,1,CAP,8);opts(en,0,CAP-8,0);
 function cts(x){return Math.round(x*100+1e-6)/100}
-function taxe(tot,n,ad,enf){var t=cts(Math.min(tot/n/(ad+enf)*TS,TSMAX));return cts((t+cts(t*TSDEP))*ad*n)}
+function taxe(tot,n,ad,enf){var pp=cts(cts(tot/n)/(ad+enf)),t=cts(Math.min(pp*TS,TSMAX));return cts((t+cts(t*TSDEP))*ad*n)}
 var mo=new Date(),a0=null,b0=null;mo=new Date(mo.getFullYear(),mo.getMonth(),1);
 function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function P(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
@@ -58,9 +58,9 @@ if(!charge){sm.textContent='Chargement des disponibilités…';return}
 if(perime){sm.innerHTML='Disponibilités en cours de mise à jour. <a href="https://gite-les-hirondelles.wixsite.com/nitry/contact-faq" target="_top" style="color:inherit">Contactez-nous</a>.';return}
 if(a0&&b0){var n=valid(a0,b0),tot=0,d=P(a0);while(d<P(b0)){tot+=D[iso(d)][0];d.setDate(d.getDate()+1)}
 var red=n>=7?Math.floor(tot*SEM):0;tot-=red;var ad=+gu.value,enf=+en.value,tx=taxe(tot,n,ad,enf);
-sm.innerHTML=P(a0).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' → '+P(b0).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})+' · '+n+' nuit'+(n>1?'s':'')+'<br>Séjour, ménage inclus : '+eur(tot)+(red?' <small>(remise semaine de '+eur(red)+' déduite)</small>':'')+'<br>Taxe de séjour ('+ad+' adulte'+(ad>1?'s':'')+') : '+eur(tx)+'<br>Total estimé <b>'+eur(cts(tot+tx))+'</b>';
+sm.innerHTML=P(a0).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' → '+P(b0).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})+' · '+n+' nuit'+(n>1?'s':'')+'<br>Séjour, ménage inclus : '+eur(tot)+(red?' <small>(remise semaine de '+eur(red)+' déduite)</small>':'')+'<br>Taxe de séjour ('+ad+' adulte'+(ad>1?'s':'')+(enf||tx>=5.28*ad*n?'':', 5,5 % du prix')+') : '+eur(tx)+'<br>Total estimé <b>'+eur(cts(tot+tx))+'</b>';
 var T=tier(tot),G=cts(tot+tx),ref=a0+'_'+b0+'_'+ad+'a'+enf+'e_tot'+Math.round(G*100)+'_ts'+Math.round(tx*100);
-sm.innerHTML+='<br><small>Avec l\'acompte, il reste '+eur(cts(G-T[0]))+' à régler avant l\'arrivée.</small><br><a class="ab" target="_blank" rel="noopener" href="https://www.airbnb.fr/rooms/1154177616213607321?check_in='+a0+'&check_out='+b0+'&adults='+ad+(enf?'&children='+enf:'')+'">Comparer avec le prix Airbnb aux mêmes dates ↗</a>';
+sm.innerHTML+='<br><small>Avec l\'acompte, il reste '+eur(cts(G-T[0]))+' à régler avant l\'arrivée.</small><br><a class="ab" target="_blank" rel="noopener" href="https://www.airbnb.fr/rooms/1154177616213607321?check_in='+a0+'&check_out='+b0+'&adults='+ad+(enf?'&children='+enf:'')+'">Comparer avec le prix Airbnb aux mêmes dates</a>';
 go.className='btn';go.textContent='Payer l\'acompte de '+eur(T[0]);go.href='https://buy.stripe.com/'+T[1]+'?locale=fr&client_reference_id='+ref+'_acompte';
 if(G<=10000){al.hidden=false;al.textContent='Tout payer : '+eur(G);al.href='https://buy.stripe.com/cNi7sN8gI03qafj3YWcIE07?locale=fr&client_reference_id='+ref+'_totalite&__prefilled_amount='+Math.round(G*100)}}
 else if(a0){sm.textContent='Arrivée le '+P(a0).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' · séjour minimum '+D[a0][2]+' nuits. Choisissez le départ.'}
