@@ -11,28 +11,34 @@
 .c.e{visibility:hidden}.c.r{background:#EADFC8;border-radius:0}.c.s{background:#6B1E2E;color:#fff}.c.s small{color:#f1dede}
 .c.no{opacity:.45;cursor:not-allowed}
 .bar{margin-top:14px;padding:14px;background:#fff;border:1px solid #e4dccd;border-radius:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.bar .t{font-size:15px}.bar .t b{font-size:20px}
+.bar .t{font-size:15px;flex:1 1 100%;line-height:1.5}.bar .btn{flex:1 1 200px;text-align:center}.bar .t b{font-size:20px}
 .btn{background:#6B1E2E;color:#fff;border:0;border-radius:10px;padding:13px 22px;font-size:16px;cursor:pointer;text-decoration:none}
-.btn[disabled],.btn.d{background:#c8bfb0;pointer-events:none}
+.btn.o{background:#fff;color:#6B1E2E;border:1px solid #6B1E2E}.btn[hidden]{display:none}.btn[disabled],.btn.d{background:#c8bfb0;pointer-events:none}
 .ab{display:inline-block;margin-top:8px;color:#6B1E2E;font-size:14px;text-decoration:underline}
 .note{font-size:12px;color:#7a7468;margin-top:8px;text-align:center}
-.gs{display:flex;align-items:center;gap:8px;margin:0 0 12px}.gs select{padding:8px;border-radius:8px;border:1px solid #cfc7b8;font-size:15px}
+.gs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}.gs select{padding:8px;border-radius:8px;border:1px solid #cfc7b8;font-size:15px}
 </style></head><body><div class="w">
-<div class="gs"><label>Voyageurs</label><select id="gu"></select></div>
+<div class="gs"><label for="gu">Adultes</label><select id="gu"></select><label for="en">Enfants <small>(moins de 18 ans)</small></label><select id="en"></select></div>
 <div class="h"><button id="pv" aria-label="Mois précédent">‹</button><b id="tt"></b><button id="nx" aria-label="Mois suivant">›</button></div>
 <div class="ms"><div class="m" id="a"></div><div class="m m2" id="b"></div></div>
-<div class="bar"><div class="t" id="sm">Choisissez votre date d'arrivée puis de départ</div><a class="btn d" id="go" target="_blank" rel="noopener">Réserver et payer l'acompte</a></div>
-<div class="note">Jusqu'à 15 personnes. Ménage inclus dans le total affiché, hors taxe de séjour. Tarif réservé aux réservations en direct. Le montant final est confirmé à la réservation.</div>
+<div class="bar"><div class="t" id="sm">Choisissez votre date d'arrivée puis de départ</div><a class="btn d" id="go" target="_blank" rel="noopener">Réserver</a><a class="btn o" id="al" target="_blank" rel="noopener" hidden></a></div>
+<div class="note">Jusqu'à 15 personnes. Ménage et taxe de séjour inclus dans le total affiché. La taxe de séjour n'est due que par les adultes. Tarif réservé aux réservations en direct. Le montant final est confirmé à la réservation.</div>
 </div><script>
-var D={},MEN=120,REMISE=0.40,MIN=2,MAXH=36,perime=false,charge=false;
-var gu=document.getElementById('gu');for(var i=1;i<=15;i++){var o=document.createElement('option');o.value=i;o.textContent=i+(i>1?' voyageurs':' voyageur');gu.appendChild(o)}gu.value=8;
+// Prix Airbnb affiché = prix PriceLabs x AIRBNB (majoration puis promo de 15 %, ménage compris), avec -20 % dès 7 nuits. Vérifié sur 5 séjours le 27/12/2026.
+var D={},AIRBNB=0.9775,REMISE=0.25,SEM=0.20,MIN=2,MAXH=36,perime=false,charge=false;
+var CAP=15,TS=0.05,TSMAX=4.80,TSDEP=0.10; // taxe de séjour CC Chablis Villages et Terroirs, meublé non classé : 5 % par personne et par nuit, plafond 4,80 €, + 10 % département
+var gu=document.getElementById('gu'),en=document.getElementById('en');
+function opts(el,a,b,v){el.innerHTML='';for(var i=a;i<=b;i++){var o=document.createElement('option');o.value=i;o.textContent=i;el.appendChild(o)}el.value=Math.min(v,b)}
+opts(gu,1,CAP,8);opts(en,0,CAP-8,0);
+function cts(x){return Math.round(x*100+1e-6)/100}
+function taxe(tot,n,ad,enf){var t=cts(Math.min(tot/n/(ad+enf)*TS,TSMAX));return cts((t+cts(t*TSDEP))*ad*n)}
 var mo=new Date(),a0=null,b0=null;mo=new Date(mo.getFullYear(),mo.getMonth(),1);
 function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function P(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
 function ok(s){return D[s]&&D[s][1]==1&&s>=iso(new Date())}
 function valid(a,b){var d=P(a),e=P(b),n=0;while(d<e){if(!ok(iso(d)))return 0;d.setDate(d.getDate()+1);n++}return n>=D[a][2]?n:0}
 var TI=[[200,"cNidRbgNeaI43QV1QOcIE00"],[350,"5kQ3cx40sdUg9bf530cIE01"],[500,"6oUdRb0Og7vSdrveDAcIE02"],[800,"cNi14pdB217u1INgLIcIE03"],[1200,"3cI14p1SkaI4cnr9jgcIE04"]];function tier(t){var w=t*0.3;for(var i=0;i<TI.length;i++)if(TI[i][0]>=w)return TI[i];return TI[TI.length-1]}
-function eur(n){return n.toLocaleString('fr-FR')+' €'}
+function eur(n){return n.toLocaleString('fr-FR',n%1?{minimumFractionDigits:2,maximumFractionDigits:2}:{})+' €'}
 function draw(el,m){var h='<h4>'+m.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})+'</h4><div class="g">';
 ['L','M','M','J','V','S','D'].forEach(function(x){h+='<div class="dn">'+x+'</div>'});
 var off=(m.getDay()+6)%7,n=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
@@ -45,21 +51,25 @@ h+='<div class="'+c+'" data-d="'+s+'">'+t+'</div>'}
 el.innerHTML=h+'</div>'}
 function render(){var m2=new Date(mo.getFullYear(),mo.getMonth()+1,1);draw(document.getElementById('a'),mo);draw(document.getElementById('b'),m2);
 document.getElementById('tt').textContent='';
-var sm=document.getElementById('sm'),go=document.getElementById('go');go.className='btn d';go.removeAttribute('href');
+var sm=document.getElementById('sm'),go=document.getElementById('go'),al=document.getElementById('al');go.className='btn d';go.textContent='Réserver';go.removeAttribute('href');al.hidden=true;
 if(!charge){sm.textContent='Chargement des disponibilités…';return}
 if(perime){sm.innerHTML='Disponibilités en cours de mise à jour. <a href="https://gite-les-hirondelles.wixsite.com/nitry/contact-faq" target="_top" style="color:inherit">Contactez-nous</a>.';return}
-if(a0&&b0){var n=valid(a0,b0),tot=MEN,d=P(a0);while(d<P(b0)){tot+=D[iso(d)][0];d.setDate(d.getDate()+1)}
-sm.innerHTML=P(a0).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' → '+P(b0).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})+' · '+n+' nuit'+(n>1?'s':'')+'<br>Total estimé <b>'+eur(tot)+'</b> <small>(ménage inclus)</small>';
-var T=tier(tot);sm.innerHTML+='<br>Acompte à régler en ligne : <b>'+eur(T[0])+'</b> <small>(solde avant l\'arrivée)</small><br><a class="ab" target="_blank" rel="noopener" href="https://www.airbnb.fr/rooms/1154177616213607321?check_in='+a0+'&check_out='+b0+'&adults='+gu.value+'">Comparer avec le prix Airbnb aux mêmes dates ↗</a>';go.className='btn';go.textContent='Réserver et payer l\'acompte';go.href='https://buy.stripe.com/'+T[1]+'?locale=fr&client_reference_id='+a0+'_'+b0+'_'+gu.value}
+if(a0&&b0){var n=valid(a0,b0),tot=0,d=P(a0);while(d<P(b0)){tot+=D[iso(d)][0];d.setDate(d.getDate()+1)}
+var red=n>=7?Math.floor(tot*SEM):0;tot-=red;var ad=+gu.value,enf=+en.value,tx=taxe(tot,n,ad,enf);
+sm.innerHTML=P(a0).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' → '+P(b0).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})+' · '+n+' nuit'+(n>1?'s':'')+'<br>Séjour, ménage inclus : '+eur(tot)+(red?' <small>(remise semaine de '+eur(red)+' déduite)</small>':'')+'<br>Taxe de séjour ('+ad+' adulte'+(ad>1?'s':'')+') : '+eur(tx)+'<br>Total estimé <b>'+eur(cts(tot+tx))+'</b>';
+var T=tier(tot),G=cts(tot+tx),ref=a0+'_'+b0+'_'+ad+'a'+enf+'e_tot'+Math.round(G*100)+'_ts'+Math.round(tx*100);
+sm.innerHTML+='<br><small>Avec l\'acompte, il reste '+eur(cts(G-T[0]))+' à régler avant l\'arrivée.</small><br><a class="ab" target="_blank" rel="noopener" href="https://www.airbnb.fr/rooms/1154177616213607321?check_in='+a0+'&check_out='+b0+'&adults='+ad+(enf?'&children='+enf:'')+'">Comparer avec le prix Airbnb aux mêmes dates ↗</a>';
+go.className='btn';go.textContent='Payer l\'acompte de '+eur(T[0]);go.href='https://buy.stripe.com/'+T[1]+'?locale=fr&client_reference_id='+ref+'_acompte';
+if(G<=10000){al.hidden=false;al.textContent='Tout payer : '+eur(G);al.href='https://buy.stripe.com/cNi7sN8gI03qafj3YWcIE07?locale=fr&client_reference_id='+ref+'_totalite&__prefilled_amount='+Math.round(G*100)}}
 else if(a0){sm.textContent='Arrivée le '+P(a0).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' · séjour minimum '+D[a0][2]+' nuits. Choisissez le départ.'}
 else sm.textContent="Choisissez votre date d'arrivée puis de départ"}
 document.addEventListener('click',function(e){var c=e.target.closest('.c');if(c&&c.dataset.d){var s=c.dataset.d;if(!ok(s)&&!(a0&&!b0&&s>a0&&valid(a0,s)))return;
 if(!a0||b0||s<=a0){a0=s;b0=null}else if(valid(a0,s))b0=s;else return;render()}});
 document.getElementById('pv').onclick=function(){mo=new Date(mo.getFullYear(),mo.getMonth()-1,1);render()};
 document.getElementById('nx').onclick=function(){mo=new Date(mo.getFullYear(),mo.getMonth()+1,1);render()};
-gu.onchange=render;render();
+gu.onchange=function(){opts(en,0,CAP-gu.value,+en.value);render()};en.onchange=render;render();
 fetch('data.json?t='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
-Object.keys(j.nights).forEach(function(k){var n=j.nights[k];D[k]=[Math.round(n[0]*(1-REMISE)),1,Math.max(MIN,n[1]||MIN)]});
+Object.keys(j.nights).forEach(function(k){var n=j.nights[k];D[k]=[Math.ceil(n[0]*AIRBNB*(1-REMISE)),1,Math.max(MIN,n[1]||MIN)]});
 perime=!(Date.now()-Date.parse(j.updated)<MAXH*36e5);charge=true;
 var k=Object.keys(D).filter(ok).sort()[0];if(k){var p=P(k);mo=new Date(p.getFullYear(),p.getMonth(),1)}render()
 }).catch(function(){charge=true;perime=true;render()});
