@@ -27,7 +27,7 @@
 <div class="note">Jusqu'à 15 personnes. Total affiché avec ménage et taxe de séjour (adultes seulement). Montant confirmé à la réservation.</div>
 </div><script>
 // Prix Airbnb affiché = prix PriceLabs x AIRBNB (majoration puis promo de 15 %, ménage compris), avec -20 % dès 7 nuits. Vérifié sur 5 séjours le 27/12/2026.
-var D={},AIRBNB=0.9775,REMISE=0.25,SEM=0.20,MIN=2,MAXH=36,perime=false,charge=false;
+var D={},AIRBNB=0.9775,REMISE=0.20,SEM=0.20,MIN=2,MAXH=36,perime=false,charge=false;
 var CAP=15,TS=0.05,TSMAX=4.80,TSDEP=0.10; // taxe de séjour CC Chablis Villages et Terroirs, meublé non classé : 5 % par personne et par nuit, plafond 4,80 €, + 10 % département
 var gu=document.getElementById('gu'),en=document.getElementById('en');
 function opts(el,a,b,v){el.innerHTML='';for(var i=a;i<=b;i++){var o=document.createElement('option');o.value=i;o.textContent=i;el.appendChild(o)}el.value=Math.min(v,b)}
