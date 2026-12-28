@@ -3,9 +3,9 @@
 .w{max-width:860px;margin:0 auto;padding:12px}
 .h{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
 .h b{font-size:20px;text-transform:capitalize}.h button{border:1px solid #cfc7b8;background:#fff;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer}
-.ms{display:grid;grid-template-columns:1fr 1fr;gap:24px}@media(max-width:640px){.ms{grid-template-columns:1fr}.m2{display:none}}
+.ms{display:grid;grid-template-columns:1fr 1fr;gap:24px}@media(max-width:640px){.ms{grid-template-columns:minmax(0,1fr)}.m2{display:none}}
 .m{text-align:center}.m h4{margin:0 0 6px;text-transform:capitalize}
-.g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.dn{font-size:11px;color:#8a8478;padding:4px 0}
+.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}.dn{font-size:11px;color:#8a8478;padding:4px 0}
 .c{aspect-ratio:1/1.05;border-radius:8px;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;background:#fff;border:1px solid #eee8dc;line-height:1.15}
 .c small{font-size:10px;color:#7a7468}.c.x{background:transparent;border-color:transparent;color:#b9b2a3;text-decoration:line-through;cursor:default}.c.x small{display:none}
 .c.e{visibility:hidden}.c.r{background:#EADFC8;border-radius:0}.c.s{background:#6B1E2E;color:#fff}.c.s small{color:#f1dede}
@@ -19,8 +19,9 @@
 .gs{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}.gs select{padding:8px;border-radius:8px;border:1px solid #cfc7b8;font-size:15px}
 .h{position:relative;z-index:1;margin-bottom:-34px;pointer-events:none}.h button{pointer-events:auto}.m h4{line-height:34px;margin:0 0 2px}
 .w{padding:6px 12px}.c{aspect-ratio:1/.8}.bar{margin-top:10px;padding:12px;gap:8px}.btn{padding:11px 16px}@media(max-width:640px){.c{aspect-ratio:1/.84}}
+.gs input{width:210px;padding:8px;border-radius:8px;border:1px solid #cfc7b8;font-size:16px;font-family:inherit;text-transform:uppercase}.gs input::placeholder{text-transform:none;color:#7a7468}.pc{display:flex;gap:6px;align-items:center;margin-left:auto}.pc button{border:1px solid #6B1E2E;background:#fff;color:#6B1E2E;border-radius:8px;padding:8px 12px;font-size:15px;font-family:inherit;cursor:pointer}#pm{flex:1 1 100%;font-size:13px;text-align:right}#pm:empty{display:none}#pm.ko{color:#a3261b}#pm.oui{color:#2f6b3a}@media(max-width:640px){.pc{margin:0;flex:1 1 100%}.gs .pc input{flex:1;width:auto;min-width:0}#pm{text-align:left}.gs{margin-bottom:8px}.choix .note,.choix #pm.oui{display:none}.bar .t{line-height:1.4}.bar .btn{flex:1 1 120px;padding:9px 6px;font-size:15px;line-height:1.25}}
 </style></head><body><div class="w">
-<div class="gs"><label for="gu">Adultes</label><select id="gu"></select><label for="en">Enfants <small>(-18 ans)</small></label><select id="en"></select></div>
+<div class="gs"><label for="gu">Adultes</label><select id="gu"></select><label for="en">Enfants <small>(-18 ans)</small></label><select id="en"></select><form class="pc" id="pf"><input id="pr" placeholder="Code promo" aria-label="Code promo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"><button type="submit">Appliquer</button></form><div id="pm" role="status" aria-live="polite"></div></div>
 <div class="h"><button id="pv" aria-label="Mois précédent">‹</button><b id="tt"></b><button id="nx" aria-label="Mois suivant">›</button></div>
 <div class="ms"><div class="m" id="a"></div><div class="m m2" id="b"></div></div>
 <div class="bar"><div class="t" id="sm">Choisissez votre date d'arrivée puis de départ</div><a class="btn d" id="go" target="_blank" rel="noopener">Réserver</a><a class="btn o" id="al" target="_blank" rel="noopener" hidden></a></div>
@@ -29,6 +30,7 @@
 // Prix Airbnb affiché = prix PriceLabs x AIRBNB (majoration puis promo de 15 %, ménage compris), avec -20 % dès 7 nuits. Vérifié sur 5 séjours le 27/12/2026.
 var D={},AIRBNB=0.9775,REMISE=0.20,SEM=0.20,MIN=2,MAXH=36,perime=false,charge=false;
 var CAP=15,TS=0.05,TSMAX=4.80,TSDEP=0.10; // taxe de séjour CC Chablis Villages et Terroirs, meublé non classé : 5 % par personne et par nuit, plafond 4,80 €, + 10 % département
+var PROMO=0; // codes promo : promos.json (empreinte du code, remise, date de fin)
 var gu=document.getElementById('gu'),en=document.getElementById('en');
 function opts(el,a,b,v){el.innerHTML='';for(var i=a;i<=b;i++){var o=document.createElement('option');o.value=i;o.textContent=i;el.appendChild(o)}el.value=Math.min(v,b)}
 opts(gu,1,CAP,8);opts(en,0,CAP-8,0);
@@ -54,22 +56,33 @@ el.innerHTML=h+'</div>'}
 function render(){var m2=new Date(mo.getFullYear(),mo.getMonth()+1,1);draw(document.getElementById('a'),mo);draw(document.getElementById('b'),m2);
 document.getElementById('tt').textContent='';
 var sm=document.getElementById('sm'),go=document.getElementById('go'),al=document.getElementById('al');go.className='btn d';go.textContent='Réserver';go.removeAttribute('href');al.hidden=true;
-if(!charge){sm.textContent='Chargement des disponibilités…';return}
+document.body.className=a0&&b0?'choix':'';if(!charge){sm.textContent='Chargement des disponibilités…';return}
 if(perime){sm.innerHTML='Disponibilités en cours de mise à jour. <a href="https://www.gite-les-hirondelles-nitry.com/contact-faq" target="_top" style="color:inherit">Contactez-nous</a>.';return}
 if(a0&&b0){var n=valid(a0,b0),tot=0,d=P(a0);while(d<P(b0)){tot+=D[iso(d)][0];d.setDate(d.getDate()+1)}
-var red=n>=7?Math.floor(tot*SEM):0;tot-=red;var ad=+gu.value,enf=+en.value,tx=taxe(tot,n,ad,enf);
-sm.innerHTML=P(a0).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' → '+P(b0).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})+' · '+n+' nuit'+(n>1?'s':'')+'<br>Séjour, ménage inclus : '+eur(tot)+(red?' <small>(remise semaine de '+eur(red)+' déduite)</small>':'')+'<br>Taxe de séjour ('+ad+' adulte'+(ad>1?'s':'')+(enf||tx>=5.28*ad*n?'':', 5,5 % du prix')+') : '+eur(tx)+'<br>Total estimé <b>'+eur(cts(tot+tx))+'</b>';
-var T=tier(tot),G=cts(tot+tx),ref=a0+'_'+b0+'_'+ad+'a'+enf+'e_tot'+Math.round(G*100)+'_ts'+Math.round(tx*100);
-sm.innerHTML+='<br><small>Avec l\'acompte, il reste '+eur(cts(G-T[0]))+' à régler avant l\'arrivée.</small><br><a class="ab" target="_blank" rel="noopener" href="https://www.airbnb.fr/rooms/1154177616213607321?check_in='+a0+'&check_out='+b0+'&adults='+ad+(enf?'&children='+enf:'')+'">Comparer avec le prix Airbnb aux mêmes dates</a>';
-go.className='btn';go.textContent='Payer l\'acompte de '+eur(T[0]);go.href='https://buy.stripe.com/'+T[1]+'?locale=fr&client_reference_id='+ref+'_acompte';
-if(G<=10000){al.hidden=false;al.textContent='Tout payer : '+eur(G);al.href='https://buy.stripe.com/cNi7sN8gI03qafj3YWcIE07?locale=fr&client_reference_id='+ref+'_totalite&__prefilled_amount='+Math.round(G*100)}}
+var red=n>=7?Math.floor(tot*SEM):0;tot-=red;var pro=PROMO?Math.floor(tot*PROMO):0;tot-=pro;var ad=+gu.value,enf=+en.value,tx=taxe(tot,n,ad,enf);
+sm.innerHTML=P(a0).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' → '+P(b0).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'})+' · '+n+' nuit'+(n>1?'s':'')+'<br>Séjour, ménage inclus : '+eur(tot)+(red?' <small>(remise semaine de '+eur(red)+' déduite)</small>':'')+(pro?' <small>(code promo -'+Math.round(PROMO*100)+' % : '+eur(pro)+' de remise)</small>':'')+'<br>Taxe de séjour ('+ad+' adulte'+(ad>1?'s':'')+(enf||tx>=5.28*ad*n?'':', 5,5 % du prix')+') : '+eur(tx)+'<br>Total estimé <b>'+eur(cts(tot+tx))+'</b>';
+var T=tier(tot),G=cts(tot+tx),ref=a0+'_'+b0+'_'+ad+'a'+enf+'e_tot'+Math.round(G*100)+'_ts'+Math.round(tx*100),suf=pro?'_promo'+Math.round(PROMO*100):'',plein=T[0]>=G;
+sm.innerHTML+=(plein?'':'<br><small>Avec l\'acompte, il reste '+eur(cts(G-T[0]))+' à régler avant l\'arrivée.</small>')+'<br><a class="ab" target="_blank" rel="noopener" href="https://www.airbnb.fr/rooms/1154177616213607321?check_in='+a0+'&check_out='+b0+'&adults='+ad+(enf?'&children='+enf:'')+'">Comparer avec le prix Airbnb aux mêmes dates</a>';
+go.className='btn';go.textContent='Payer l\'acompte de '+eur(T[0]);go.href='https://buy.stripe.com/'+T[1]+'?locale=fr&client_reference_id='+ref+'_acompte'+suf;
+if(G<=10000){al.hidden=false;al.textContent='Tout payer : '+eur(G);al.href='https://buy.stripe.com/cNi7sN8gI03qafj3YWcIE07?locale=fr&client_reference_id='+ref+'_totalite'+suf+'&__prefilled_amount='+Math.round(G*100);
+if(plein){go.textContent=al.textContent;go.href=al.href;al.hidden=true}}}
 else if(a0){sm.textContent='Arrivée le '+P(a0).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+' · séjour minimum '+D[a0][2]+' nuits. Choisissez le départ.'}
 else sm.textContent="Choisissez votre date d'arrivée puis de départ"}
 document.addEventListener('click',function(e){var c=e.target.closest('.c');if(c&&c.dataset.d){var s=c.dataset.d;if(!ok(s)&&!(a0&&!b0&&s>a0&&valid(a0,s)))return;
-if(!a0||b0||s<=a0){a0=s;b0=null}else if(valid(a0,s))b0=s;else return;render()}});
+if(!a0||b0||s<=a0){a0=s;b0=null}else if(valid(a0,s))b0=s;else return;render();if(b0)window.scrollTo(0,9999)}});
 document.getElementById('pv').onclick=function(){mo=new Date(mo.getFullYear(),mo.getMonth()-1,1);render()};
 document.getElementById('nx').onclick=function(){mo=new Date(mo.getFullYear(),mo.getMonth()+1,1);render()};
 gu.onchange=function(){opts(en,0,CAP-gu.value,+en.value);render()};en.onchange=render;render();
+var pm=document.getElementById('pm'),pr=document.getElementById('pr');
+function dit(t,k){pm.textContent=t;pm.className=k}
+document.getElementById('pf').onsubmit=function(e){e.preventDefault();var c=pr.value.toUpperCase().replace(/[^A-Z0-9]/g,'');PROMO=0;
+if(!c){dit('','');render();return}
+Promise.all([crypto.subtle.digest('SHA-256',new TextEncoder().encode(c)),fetch('promos.json?t='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()})]).then(function(z){
+var h=Array.from(new Uint8Array(z[0])).map(function(x){return('0'+x.toString(16)).slice(-2)}).join(''),p=z[1][h];
+if(!p||!(p.remise>0&&p.remise<100))dit('Ce code n\'est pas valable.','ko');
+else if(p.fin&&iso(new Date())>p.fin)dit('Ce code a expiré.','ko');
+else{PROMO=p.remise/100;dit('Code appliqué : -'+p.remise+' % sur le séjour.','oui')}
+render()}).catch(function(){dit('Impossible de vérifier le code. Réessayez.','ko');render()})};
 fetch('data.json?t='+Date.now()).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
 Object.keys(j.nights).forEach(function(k){var n=j.nights[k];D[k]=[Math.ceil(n[0]*AIRBNB*(1-REMISE)),1,Math.max(MIN,n[1]||MIN)]});
 perime=!(Date.now()-Date.parse(j.updated)<MAXH*36e5);charge=true;
