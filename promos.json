@@ -1,8 +1,22 @@
 {
+ "0bc46deadd63da63807f72af84a77a45bba5b898c6d34c31cd072cdd96571f73": {
+  "remise": 20,
+  "fin": "2027-12-31"
+ },
+ "e304bc148d13612648ce712925d797a8b28b6eae530029939cd4d3b7768ee509": {
+  "remise": 30,
+  "fin": "2027-12-31"
+ },
+ "041b35743d1299465b3253aaa9bdeb4d2d15a8b42e6a3d5439d232fa99c49630": {
+  "remise": 40,
+  "fin": "2027-12-31"
+ },
  "eff3be7488f760a4c36610bead30463e6f52c8ac3a2b5a94dd201c5424dcc933": {
-  "remise": 50
+  "remise": 50,
+  "fin": "2027-12-31"
  },
  "24f9e9e34bbf2f977b8769dfa54fdf1674ba39415c0464e699ce7a8e24ac7260": {
-  "remise": 50
+  "remise": 50,
+  "fin": "2027-12-31"
  }
 }
